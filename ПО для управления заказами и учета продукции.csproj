@@ -37,4 +37,11 @@
     </PackageReference>
   </ItemGroup>
 
+
+  <ItemGroup>
+    <Compile Remove="ПО для управления заказами и учета продукции 545 — копия\**\*.cs" />
+    <EmbeddedResource Remove="ПО для управления заказами и учета продукции 545 — копия\**\*.resx" />
+    <None Remove="ПО для управления заказами и учета продукции 545 — копия\**\*" />
+  </ItemGroup>
+
 </Project>

@@ -1,70 +1,58 @@
+using ПО_для_управления_заказами_и_учета_продукции.Repository;
+
 namespace ПО_для_управления_заказами_и_учета_продукции
 {
     public partial class Авторизация : Form
     {
+        private readonly CafeRepository _repository = new CafeRepository();
+
         public Авторизация()
         {
             InitializeComponent();
-
         }
 
         // Открытие формы при конкретном логине и пароле
         private void Vxod_Click(object sender, EventArgs e)
         {
-            if (login.Text == "Директор" && password.Text == "1234")
+            var username = login.Text.Trim();
+            var userPassword = password.Text;
+
+            if (!_repository.ValidateUser(username, userPassword))
             {
-                Директор d = new Директор();
-                this.Hide();
-                d.ShowDialog();
+                MessageBox.Show("Неверный логин или пароль", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else if (login.Text == "Менеджер" && password.Text == "1234")
+
+            Form? targetForm = username.ToLowerInvariant() switch
             {
-                Менеджер m = new Менеджер();
-                this.Hide();
-                m.ShowDialog();
-            }
-            else if (login.Text == "Официант" && password.Text == "1234")
+                "директор" => new Директор(),
+                "менеджер" => new Менеджер(),
+                "официант" => new Официант(),
+                "повар" => new Повар(),
+                _ => null
+            };
+
+            if (targetForm == null)
             {
-                Официант o = new Официант();
-                this.Hide();
-                o.ShowDialog();
+                MessageBox.Show("Роль пользователя не поддерживается в интерфейсе.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else if (login.Text == "Повар" && password.Text == "1234")
-            {
-                Повар p = new Повар();
-                this.Hide();
-                p.ShowDialog();
-            }
-            else if (login.Text == "директор" && password.Text == "1234")
-            {
-                Директор d = new Директор();
-                this.Hide();
-                d.ShowDialog();
-            }
-            else if (login.Text == "менеджер" && password.Text == "1234")
-            {
-                Менеджер m = new Менеджер();
-                this.Hide();
-                m.ShowDialog();
-            }
-            else if (login.Text == "официант" && password.Text == "1234")
-            {
-                Официант o = new Официант();
-                this.Hide();
-                o.ShowDialog();
-            }
-            else if (login.Text == "повар" && password.Text == "1234")
-            {
-                Повар p = new Повар();
-                this.Hide();
-                p.ShowDialog();
-            }
+
+            Hide();
+            targetForm.ShowDialog();
+            Show();
         }
 
         // Выход из приложения
         private void Vixod_Click(object sender, EventArgs e)
         {
             Application.Exit();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _repository.Dispose();
+            base.OnFormClosed(e);
         }
     }
 }
