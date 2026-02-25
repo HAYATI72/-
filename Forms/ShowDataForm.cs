@@ -1,19 +1,11 @@
 ﻿using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace ПО_для_управления_заказами_и_учета_продукции.Forms
 {
     public partial class ShowDataForm : Form
     {
-        private string connectionString = @"Data Source=. \SQLEXPRESS;Initial Catalog=CafeManagementDB;Integrated Security=True";
+        private readonly string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=CafeManagementDB;Integrated Security=True;TrustServerCertificate=True";
 
         public ShowDataForm()
         {
@@ -29,13 +21,19 @@ namespace ПО_для_управления_заказами_и_учета_про
                 {
                     connection.Open();
 
-                    // Загрузка данных клиента
-                    string querry = @"
-                        SELECT с.ClientId, c.Name, c.Surname, c. Phone, c.Email, c.Registration_Date, c.Status, o.ClientId as Order
+                    string query = @"
+                        SELECT c.ClientId,
+                               c.Name,
+                               c.Surname,
+                               c.Phone,
+                               c.Email,
+                               c.Registration_Date,
+                               c.Status,
+                               o.OrderId
                         FROM Clients c
-                        LEFT JOIN Categories o ON c.OrderId = o.ClientId";
+                        LEFT JOIN Orders o ON c.ClientId = o.ClientId";
 
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(querry, connection))
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, connection))
                     {
                         DataTable dataTable = new DataTable();
                         adapter.Fill(dataTable);
@@ -43,7 +41,6 @@ namespace ПО_для_управления_заказами_и_учета_про
                     }
                 }
             }
-
             catch (Exception ex)
             {
                 MessageBox.Show($"Ошибка загрузки данных: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -52,7 +49,6 @@ namespace ПО_для_управления_заказами_и_учета_про
 
         private void ShowDataForm_Load(object sender, EventArgs e)
         {
-
         }
     }
 }
